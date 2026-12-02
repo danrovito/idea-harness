@@ -1,0 +1,11 @@
+{
+  "name": "danrovito",
+  "owner": { "name": "danrovito" },
+  "plugins": [
+    {
+      "name": "idea-harness",
+      "source": "./",
+      "description": "Idea to shipped TypeScript app with gated phases, scoped tasks and test-first builds."
+    }
+  ]
+}

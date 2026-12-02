@@ -1,0 +1,12 @@
+{
+  "test": "pnpm vitest run",
+  "typecheck": "pnpm tsc --noEmit",
+  "lint": "pnpm eslint .",
+  "e2e": "pnpm playwright test",
+  "dev": "pnpm dev",
+  "appUrl": "http://localhost:5173",
+  "maxAttempts": 3,
+  "alwaysAllowed": [".harness/**"],
+  "protected": [".env*", "**/.env*", ".github/**", "**/migrations/**", "pnpm-lock.yaml"],
+  "testFileGlobs": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "tests/**", "e2e/**"]
+}

@@ -41,4 +41,8 @@ The failed task file, `.harness/PROGRESS.md`, `.harness/runs/` logs, `.harness/t
 
 6. Append to `.harness/HARNESS-LOG.md`: date, task, failure, the three answers, the fix, where it lives. This log tells you which harness parts are paid for by real failures.
 
-7. Reset the task to `todo`, clear its attempts entry, and tell the user to rerun `/build <id>`.
+7. With the user's agreement, reset the task: set it to `todo` in INDEX.md and run the reset script from this plugin (`scripts/reset-task.mjs`, two folders up from this skill's base directory) to clear its attempt counters and time budget:
+   ```
+   node <plugin root>/scripts/reset-task.mjs <id> .
+   ```
+   Evidence logs are kept. Then tell the user to rerun `/build <id>`.

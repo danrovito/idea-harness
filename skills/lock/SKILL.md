@@ -1,9 +1,9 @@
 ---
-name: spec
-description: Lock down the spec for the chosen direction. Writes .harness/SPEC.md with success criteria, non-goals, the TypeScript stack, and open questions tagged blocking or non-blocking. Use after /idea, or when the user says /spec.
+name: lock
+description: Lock down the spec for the chosen direction. Writes .harness/SPEC.md with success criteria, non-goals, the TypeScript stack, and open questions tagged blocking or non-blocking. Use after /idea, or when the user says /lock or asks to write the spec.
 ---
 
-# /spec: lock it down before any code
+# /lock: lock the spec before any code
 
 Model: Opus.
 
@@ -37,7 +37,7 @@ Model: Opus.
 
 6. **Open questions.** List every unknown. Tag each `[blocking]` (the plan would change depending on the answer) or `[non-blocking]` (a sensible default exists; state it). Walk the user through the blocking ones now, one at a time, and move answered ones to `## Resolved`.
 
-7. When zero `[blocking]` questions remain, set `Status: locked` at the top of SPEC.md and tell the user the next step is `/plan`.
+7. When zero `[blocking]` questions remain, set `Status: locked` at the top of SPEC.md and tell the user the next step is `/contract`.
 
 ## Rules
 - No code, no scaffolding in this phase.

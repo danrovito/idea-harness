@@ -15,6 +15,7 @@ Prefer making a rule mechanical (a hook, a check, a template field) over adding 
 skills/           one folder per phase, each with SKILL.md
 agents/           subagent definitions (model set in frontmatter)
 hooks/            hooks.json plus the Node hook scripts
+scripts/          matrix, doctor and reset-task utilities
 templates/        files the skills copy into a project's .harness/
 tests/            node:test suite for the hooks
 ```

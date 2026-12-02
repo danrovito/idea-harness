@@ -6,6 +6,7 @@
   "dev": "pnpm dev",
   "appUrl": "http://localhost:5173",
   "maxAttempts": 3,
+  "budgetMinutes": 45,
   "alwaysAllowed": [".harness/**"],
   "protected": [".env*", "**/.env*", ".github/**", "**/migrations/**", "pnpm-lock.yaml"],
   "testFileGlobs": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "tests/**", "e2e/**"]

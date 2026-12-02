@@ -1,6 +1,6 @@
 {
   "name": "idea-harness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Idea to shipped TypeScript app: interview, 3 directions, locked spec, small scoped tasks, test-first build, browser QA, security review and simplification.",
   "author": {
     "name": "danrovito"

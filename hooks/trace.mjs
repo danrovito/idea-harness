@@ -1,12 +1,14 @@
-// PostToolUse: append a one-line trace per tool call during a task, so /retro can explain failures.
+// PostToolUse: start the task's clock on its first tool call, and append a one-line trace per call.
 import { join } from "node:path";
-import { readStdinJson, projectRoot, isHarnessProject, currentTask, appendLine } from "./lib.mjs";
+import { readStdinJson, projectRoot, isHarnessProject, currentTask, appendLine, markStarted } from "./lib.mjs";
 
 const input = readStdinJson();
 const root = projectRoot(input);
 if (!isHarnessProject(root)) process.exit(0);
 const task = currentTask(root);
 if (!task) process.exit(0);
+
+markStarted(root, task);
 
 const ti = input.tool_input || {};
 const target = ti.file_path || ti.notebook_path || (ti.command ? String(ti.command).slice(0, 200) : undefined);
@@ -21,6 +23,5 @@ const entry = {
   exit: res.exit_code ?? res.exitCode ?? undefined,
   interrupted: res.interrupted || undefined,
 };
-const slug = task.path.split("/").pop().replace(/\.md$/, "");
-appendLine(join(root, ".harness", "traces", `${slug}.jsonl`), JSON.stringify(entry));
+appendLine(join(root, ".harness", "traces", `${task.slug}.jsonl`), JSON.stringify(entry));
 process.exit(0);

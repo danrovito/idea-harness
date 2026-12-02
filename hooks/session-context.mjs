@@ -2,7 +2,7 @@
 // Compaction drops details; this re-injects them from files.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { readStdinJson, projectRoot, isHarnessProject, currentTask } from "./lib.mjs";
+import { readStdinJson, projectRoot, isHarnessProject, currentTask, loadConfig, minutesSpent } from "./lib.mjs";
 
 const input = readStdinJson();
 const root = projectRoot(input);
@@ -14,7 +14,9 @@ if (existsSync(progress)) parts.push(readFileSync(progress, "utf8").trim());
 
 const task = currentTask(root);
 if (task) {
-  parts.push(`## In progress\n${task.path} (phase: ${task.phase})`);
+  const cfg = loadConfig(root);
+  const spent = Math.round(minutesSpent(root, task));
+  parts.push(`## In progress\n${task.path} (phase: ${task.phase}, ${spent} of ${cfg.budgetMinutes} budget minutes used)`);
   const taskFile = join(root, task.path);
   if (existsSync(taskFile)) parts.push(readFileSync(taskFile, "utf8").trim());
 }

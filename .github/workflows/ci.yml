@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JSON
+        run: |
+          for f in .claude-plugin/*.json hooks/hooks.json templates/config.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"
+          done
+      - name: Check skill frontmatter
+        run: |
+          for f in skills/*/SKILL.md agents/*.md; do
+            head -1 "$f" | grep -q '^---$' || { echo "missing frontmatter: $f"; exit 1; }
+            grep -q '^name:' "$f" || { echo "missing name: $f"; exit 1; }
+            grep -q '^description:' "$f" || { echo "missing description: $f"; exit 1; }
+          done
+      - name: No em dashes
+        run: |
+          if grep -rnP '\xE2\x80\x94' --exclude-dir=.git .; then echo "em dash found"; exit 1; fi
+      - name: Hook tests
+        run: node --test tests/*.test.mjs

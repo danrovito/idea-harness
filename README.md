@@ -1,5 +1,7 @@
 # idea-harness
 
+[![CI](https://github.com/danrovito/idea-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/danrovito/idea-harness/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A Claude Code plugin that takes a rough idea to a shipped TypeScript app.
 
 You describe an idea. Claude interviews you, proposes three directions, locks down a spec, breaks it into small tasks, builds each one test-first, then opens the app in a browser, reviews it for security and simplifies the code. Hooks enforce the important rules (scope, tests, retries, dangerous commands) so they hold even when nobody is watching.
@@ -246,3 +248,7 @@ Add harness parts when a real failure pays for them, not before. `/retro` logs e
 - [ ] Irreversible actions require a human
 - [ ] A fresh session can resume from files alone
 - [ ] The last failure changed a contract, tool, check or permission
+
+## Contributing and license
+
+Issues and PRs welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report hook bypasses privately per [SECURITY.md](SECURITY.md). MIT licensed.

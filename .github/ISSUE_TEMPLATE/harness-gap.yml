@@ -1,0 +1,25 @@
+name: Harness gap
+description: An agent failure the harness should have caught
+labels: [harness-gap]
+body:
+  - type: textarea
+    id: failure
+    attributes:
+      label: The failure
+      description: What the agent did wrong, in a few lines.
+    validations:
+      required: true
+  - type: checkboxes
+    id: questions
+    attributes:
+      label: Three questions
+      description: Check each one that was a "no".
+      options:
+        - label: Could it see it? (the information existed in context or files)
+        - label: Could it do it? (it had the tool and permission)
+        - label: Could it tell? (a check would have shown it was wrong)
+  - type: textarea
+    id: fix
+    attributes:
+      label: Proposed harness fix
+      description: Contract, map, tool, state, sensor, exit, wall or trace. Paste your HARNESS-LOG.md entry if you ran /retro.

@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in a phase, agent or hook did not work as described
+labels: [bug]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [/idea, /spec, /plan, /build, /ship-check, /retro, hooks, install]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Relevant .harness/ files, hook messages, or trace lines from .harness/traces/. Redact anything private.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Claude Code version, Node version, OS

@@ -2,5 +2,18 @@
   "name": "idea-harness",
   "version": "0.1.0",
   "description": "Idea to shipped TypeScript app: interview, 3 directions, locked spec, small scoped tasks, test-first build, browser QA, security review and simplification.",
-  "author": { "name": "danrovito" }
+  "author": {
+    "name": "danrovito"
+  },
+  "homepage": "https://github.com/danrovito/idea-harness",
+  "repository": "https://github.com/danrovito/idea-harness",
+  "license": "MIT",
+  "keywords": [
+    "harness",
+    "agents",
+    "tdd",
+    "typescript",
+    "spec",
+    "planning"
+  ]
 }

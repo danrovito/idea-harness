@@ -28,7 +28,7 @@ Status: draft
 ## Stack
 - Language: TypeScript (strict)
 - Package manager: pnpm
-- Framework: <chosen in /spec> because <reason>
+- Framework: <chosen in /lock> because <reason>
 - Hosting:
 - Data store:
 - Tests: Vitest (unit/integration), Playwright (e2e and QA)

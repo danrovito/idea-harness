@@ -1,4 +1,5 @@
-import { readFileSync, existsSync, mkdirSync, appendFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 
 export function readStdinJson() {
@@ -22,7 +23,7 @@ export function isHarnessProject(root) {
  * .harness/current-task holds:
  *   line 1: task path, e.g. .harness/tasks/004-amount-picker.md
  *   line 2: phase: red | green
- * Returns { path, phase } or null when no task is in progress.
+ * An empty or missing file means no task is in progress.
  */
 export function currentTask(root) {
   const marker = join(root, ".harness", "current-task");
@@ -30,7 +31,7 @@ export function currentTask(root) {
   const lines = readFileSync(marker, "utf8").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (!lines[0]) return null;
   const phase = (lines.find((l) => /^phase:/i.test(l)) || "phase: green").split(":")[1].trim().toLowerCase();
-  return { path: lines[0], phase };
+  return { path: lines[0], phase, slug: lines[0].split("/").pop().replace(/\.md$/, "") };
 }
 
 const DEFAULTS = {
@@ -52,7 +53,11 @@ const DEFAULTS = {
     "curl", "wget", "ssh", "scp",
   ],
   maxAttempts: 3,
+  budgetMinutes: 45,
 };
+
+/** Paths only hooks may write. Agents cannot forge evidence or traces. */
+export const HOOK_OWNED = [".harness/runs/**", ".harness/traces/**"];
 
 export function loadConfig(root) {
   const p = join(root, ".harness", "config.json");
@@ -64,11 +69,11 @@ export function loadConfig(root) {
   }
 }
 
-/** Reads the bullet globs under a "## <name>" heading in a task file. */
-export function section(taskText, name) {
+/** Reads the bullet entries under a "## <name>" heading. Backticked paths are unwrapped. */
+export function section(text, name) {
   const out = [];
   let inSection = false;
-  for (const line of taskText.split(/\r?\n/)) {
+  for (const line of text.split(/\r?\n/)) {
     if (/^##\s+/.test(line)) {
       inSection = new RegExp(`^##\\s+${name}\\s*$`, "i").test(line);
       continue;
@@ -76,6 +81,20 @@ export function section(taskText, name) {
     if (!inSection) continue;
     const m = line.match(/^\s*[-*]\s+`?([^`\s]+)`?/);
     if (m) out.push(m[1]);
+  }
+  return out;
+}
+
+/** Raw lines under a "## <name>" heading. */
+export function sectionLines(text, name) {
+  const out = [];
+  let inSection = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^##\s+/.test(line)) {
+      inSection = new RegExp(`^##\\s+${name}\\s*$`, "i").test(line);
+      continue;
+    }
+    if (inSection) out.push(line);
   }
   return out;
 }
@@ -115,4 +134,48 @@ export function matchesAny(relPath, globs) {
 export function appendLine(file, line) {
   mkdirSync(dirname(file), { recursive: true });
   appendFileSync(file, line.endsWith("\n") ? line : line + "\n");
+}
+
+/** Per-task run state: start time and attempt counters per phase. Hook-owned. */
+export function loadState(root) {
+  const p = join(root, ".harness", "runs", "state.json");
+  try {
+    return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveState(root, state) {
+  const dir = join(root, ".harness", "runs");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "state.json"), JSON.stringify(state, null, 2));
+}
+
+export function markStarted(root, task) {
+  const state = loadState(root);
+  if (!state[task.path]?.startedAt) {
+    state[task.path] = { ...(state[task.path] || {}), startedAt: new Date().toISOString() };
+    saveState(root, state);
+  }
+}
+
+/** Minutes spent on the task so far, or 0 if not started. */
+export function minutesSpent(root, task) {
+  const started = loadState(root)[task.path]?.startedAt;
+  return started ? (Date.now() - Date.parse(started)) / 60000 : 0;
+}
+
+export function overBudget(root, task, cfg) {
+  return cfg.budgetMinutes > 0 && minutesSpent(root, task) > cfg.budgetMinutes;
+}
+
+/** Runs a shell command, returning { ok, output } with stdout and stderr combined. */
+export function runCommand(cmd, cwd) {
+  const r = spawnSync(cmd, { cwd, shell: true, encoding: "utf8", timeout: 540_000, maxBuffer: 64 * 1024 * 1024 });
+  return { ok: r.status === 0, output: `${r.stdout || ""}${r.stderr ? "\n" + r.stderr : ""}`.trim() };
+}
+
+export function tail(text, n) {
+  return text.split("\n").slice(-n).join("\n");
 }

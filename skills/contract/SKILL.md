@@ -1,9 +1,9 @@
 ---
-name: plan
-description: Break a locked spec into small task contracts, each with a Done when, Allowed files, Never list and tests to write first. Writes .harness/tasks/NNN-*.md, PROGRESS.md and the AGENTS.md map. Use after /spec, or when the user says /plan.
+name: contract
+description: Break a locked spec into small task contracts, each with a Done when, Allowed files, Never list and tests to write first. Writes .harness/tasks/NNN-*.md, PROGRESS.md and the AGENTS.md map. Use after /lock, or when the user says /contract or asks to plan the tasks.
 ---
 
-# /plan: small task contracts
+# /contract: small task contracts
 
 Model: Opus (via the `planner` agent).
 

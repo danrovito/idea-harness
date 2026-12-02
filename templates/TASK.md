@@ -8,11 +8,12 @@ Status: todo
 <one or two sentences: the behavior this task adds>
 
 ## Done when
-<!-- The most important section. If it cannot be written, the task cannot finish, only stop. -->
-- [ ] Every test below failed before the change (red run logged in .harness/runs/) and passes after
+<!-- If it cannot be written, the task cannot finish, only stop.
+     Boxes are ticked by the orchestrator with evidence; the scope guard rejects a tick without it:
+     - [x] <statement> (evidence: .harness/runs/NNN-slug-green.log#<test name>) -->
 - [ ] <observable, testable statement>
 - [ ] <observable, testable statement>
-- [ ] Full test suite, typecheck and lint green
+- [ ] Failed before the change and passes after (evidence: red and green logs)
 
 ## Allowed files
 <!-- Enforced by the scope guard. One glob per line. Include the test files. -->
@@ -28,6 +29,9 @@ Status: todo
 - `src/<area>/<thing>.test.ts`
   - <case>
   - <case>
+
+## Tests that may change
+<!-- Existing tests are frozen in the green phase. List any that this task is meant to change. Usually empty. -->
 
 ## Notes
 <constraints, links to DECISIONS.md entries, which AGENTS.md rules apply>

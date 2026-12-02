@@ -6,7 +6,7 @@ body:
     id: area
     attributes:
       label: Area
-      options: [/idea, /spec, /plan, /build, /ship-check, /retro, hooks, install]
+      options: [/idea, /lock, /contract, /build, /doctor, /ship-check, /retro, hooks, install]
     validations:
       required: true
   - type: textarea

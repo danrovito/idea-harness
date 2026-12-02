@@ -34,4 +34,4 @@ Model: Opus. This phase is judgment-heavy; do not delegate it.
 
 6. Show a compact summary of the 3 directions in chat and ask the user to pick one, merge two, or push back. Record the choice at the bottom of DIRECTIONS.md under `## Chosen`.
 
-7. Tell the user the next step is `/spec`.
+7. Tell the user the next step is `/lock`.

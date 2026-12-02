@@ -1,9 +1,11 @@
-// PreToolUse (Bash): narrow tools and block irreversible actions.
-// Always in harness projects: irreversible commands need a human.
-// During a task: only allow-listed commands, no file writes via the shell.
+// PreToolUse (Bash): narrow tools, protect evidence, block irreversible actions.
+// Always (harness projects): irreversible commands need a human; hook-owned evidence is read-only.
+// During a task: only allow-listed commands, no file writes via the shell, read-only once over budget.
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { readStdinJson, projectRoot, isHarnessProject, currentTask, loadConfig, section, matchesAny } from "./lib.mjs";
+import {
+  readStdinJson, projectRoot, isHarnessProject, currentTask, loadConfig, section, matchesAny, overBudget,
+} from "./lib.mjs";
 
 const input = readStdinJson();
 const root = projectRoot(input);
@@ -24,14 +26,23 @@ const segments = command
   .filter(Boolean);
 
 const startsWith = (seg, prefix) => seg === prefix || seg.startsWith(prefix + " ");
+const READ_ONLY = ["cat", "ls", "head", "tail", "grep", "rg", "wc", "find", "pwd", "git status", "git diff", "git log", "git show"];
+const isReadOnly = (seg) => READ_ONLY.some((p) => startsWith(seg, p)) && !/(?:^|[^0-9&])>>?\s*[^\s&]/.test(seg);
 
 for (const seg of segments) {
   const hit = cfg.irreversible.find((p) => startsWith(seg, p) || seg.includes(" " + p + " "));
   if (hit) block(`"${hit}" is irreversible or leaves the sandbox.`);
+  if (/\.harness\/(runs|traces)\b/.test(seg) && !isReadOnly(seg)) {
+    block("evidence and traces in .harness/runs and .harness/traces are written by hooks only.");
+  }
 }
 
 const task = currentTask(root);
 if (!task) process.exit(0);
+
+if (overBudget(root, task, cfg) && !segments.every(isReadOnly)) {
+  block(`${task.path} is over its ${cfg.budgetMinutes}-minute budget. Only read-only commands are allowed now.`);
+}
 
 if (/\$\(|`/.test(command)) block("command substitution is not allowed during a task. Run the steps separately.");
 

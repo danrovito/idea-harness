@@ -1,42 +1,51 @@
 ---
 name: build
-description: Execute planned tasks one at a time with a mechanical red-then-green cycle, each phase in a fresh implementer subagent, with scope, command, retry and green-suite hooks enforced. Use after /plan, or when the user says /build. Accepts an optional task id or "all".
+description: Execute task contracts one at a time with a mechanical red-then-green cycle, each phase in a fresh implementer subagent. Hooks enforce scope, frozen tests, the command allow-list, time budgets and retry caps, and write the red and green proof logs. Use after /contract, or when the user says /build. Accepts an optional task id or "all".
 ---
 
 # /build: red, then green, one task at a time
 
-You are the orchestrator (Sonnet is enough). You never write app code. The `implementer` subagent (Sonnet) does, one fresh instance per phase. The model proposes; the hooks decide what runs.
+You are the orchestrator (Sonnet is enough). You never write app code. The `implementer` subagent (Sonnet) does, one fresh instance per phase. The model proposes; the hooks decide what runs and write the evidence.
 
 ## Gate
 - `.harness/tasks/INDEX.md` and `.harness/PROGRESS.md` exist.
 - Work on a branch named `harness/<project-slug>`, never on main. Create it if needed. For overnight runs, prefer a separate git worktree.
 
+## Controlling the current task
+`.harness/current-task` switches the hooks on. Write it with the Write tool:
+```
+.harness/tasks/NNN-slug.md
+phase: red
+```
+To clear it, write the file empty. Do not delete it with the shell.
+
 ## Per task
 
-1. Pick the next `todo` task whose dependencies are all `done`. Clear its entry from `.harness/runs/attempts.json` if present.
+1. Pick the next `todo` task whose dependencies are all `done`. Set it `in-progress` in INDEX.md. Its attempt counters and time budget start on its first tool call. A task that was blocked before must be reset through `/retro` first; never reset one yourself.
 
-2. **RED.** Write `.harness/current-task`:
+2. **RED.** Write current-task with `phase: red`. Only this task's test files can be written now. Spawn `implementer`: "RED phase for <path>. Write only the tests listed under Tests to write first."
+   When it stops, the tests-green hook runs the suite. It only lets the implementer finish once the suite fails, and writes the proof to `.harness/runs/NNN-slug-red.log`.
+
+3. **Check the red is the right red.** Read the red log. The new tests must fail because the behavior is missing, not because of a typo or a bad import path. If the reason is wrong, spawn a fresh RED implementer once with the specific problem.
+   Commit the tests: `test(NNN): <title>`.
+
+4. **GREEN.** Write current-task with `phase: green`. Existing test files are now frozen; only files under the task's `Tests that may change` can be edited. Spawn a fresh `implementer`: "GREEN phase for <path>. The failing run is in .harness/runs/NNN-slug-red.log."
+   The hook only lets it finish once typecheck and the full suite pass, and writes `.harness/runs/NNN-slug-green.log`.
+
+5. **Exits.** If PROGRESS.md gained a `BLOCKED` line for this task (same failure twice, max attempts, or over the time budget):
+   - mark the task `blocked` in INDEX.md and clear current-task,
+   - move on to the next independent task, or stop if none. Never retry it yourself; suggest `/retro`.
+   If the implementer reports a scope, frozen-test or command block: stop and show the user what it wants and why. Widen the contract only after the user agrees, and log it in DECISIONS.md.
+
+6. **Tick the boxes with evidence.** Run `lint` yourself. Then tick each `Done when` box in the task file, citing hook evidence. The scope guard rejects a ticked box without an existing evidence file:
    ```
-   .harness/tasks/NNN-slug.md
-   phase: red
+   - [x] Custom amount rejects < $1 (evidence: .harness/runs/004-amount-picker-green.log#rejects amounts under 1)
    ```
-   The scope guard now allows only this task's test files. Spawn `implementer`: "RED phase for <path>. Write only the tests listed under Tests to write first."
+   Use the test name the implementer reported for each box. UI criteria may cite a QA capture in `.harness/qa/` after `/ship-check`.
 
-3. **Prove red.** Run the `test` command yourself. Save the output to `.harness/runs/NNN-red.log`.
-   - The new tests must fail, and for the right reason (missing behavior, not a syntax or import typo). If they fail for the wrong reason, send the implementer back once.
-   - If they pass, stop: the task is redundant or the tests are weak. Report to the user.
-   - Commit the tests: `test(NNN): <title>`.
+7. **Record state.** Update PROGRESS.md (Done, Current, Decisions, Dead ends from the implementer's report). Set the task `done` in INDEX.md and `Status: done` in the task file. Clear current-task.
 
-4. **GREEN.** Change line 2 of current-task to `phase: green`. Spawn a fresh `implementer`: "GREEN phase for <path>. The failing run is in .harness/runs/NNN-red.log." The tests-green hook blocks it from finishing on a red suite, and stops it for good after the same failure twice or `maxAttempts`.
-
-5. **Check the evidence yourself.** Evidence that could not have come back red does not count, so ignore "should pass now".
-   - If PROGRESS.md gained a `BLOCKED` line for this task: mark it `blocked` in INDEX.md, delete current-task, and move on to the next independent task (or stop if none). Never retry it yourself.
-   - If the implementer reports a scope or command block: stop and show the user what it wants and why. Widen the contract only after the user agrees, and log it in DECISIONS.md.
-   - Otherwise run `typecheck`, `lint` and the full `test` command. Save to `.harness/runs/NNN-green.log`. Confirm every `Done when` box is ticked and true.
-
-6. **Record state.** Update PROGRESS.md (Done, Current, any new Decisions or Dead ends the implementer reported). Mark the task `done` in INDEX.md. Delete `.harness/current-task`.
-
-7. **Checkpoint.** Commit with `feat(NNN): <title>`. Plain conventional commit: no co-author trailers, no AI attribution, no em dashes.
+8. **Checkpoint.** Commit with `feat(NNN): <title>`. Plain conventional commit: no co-author trailers, no AI attribution, no em dashes.
 
 ## Stop conditions
 - Any task blocked with nothing independent left to do.

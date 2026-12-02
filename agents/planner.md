@@ -20,6 +20,8 @@ Every task is a contract and must have:
 - A `Done when` list: checkboxes that a command or screenshot could prove false, tied to an SC-n where relevant. If you cannot write it, the task is not ready; split it or raise a plan question.
 - An Allowed files list with globs, including the test files. Be precise: `src/donate/amount-picker/**`, not `src/**`. Hooks enforce it.
 - A `Never` list: nearby areas the implementer might be tempted to "clean up" (auth, schema, shared config, public response shapes).
+- A `Tests that may change` list, usually empty. Existing tests are frozen while code is written; only list a test here when the task deliberately changes the behavior it checks.
+- `Covers:` naming every SC-n it proves. The traceability matrix is built from this line.
 - A "Tests to write first" list naming the test file and the cases.
 - A Depends on line.
 
